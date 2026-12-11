@@ -1,0 +1,53 @@
+# ---------------------------------------------------------------------------
+# Family e-ink calendar: settings. Placeholder names. The real version is kept in the CALENDAR_CONFIG GitHub secret (see README).
+# ---------------------------------------------------------------------------
+timezone: America/Los_Angeles
+days: 7                      # today + the next 6 days
+publish_hours: [5, 12]       # local hours at which the scheduled job really builds
+hide_past_today: true        # at the noon run, drop today's events that already ended
+rotate: 90                   # degrees clockwise applied to the finished image. 90 = device
+                             # mounted portrait; 0 = keep it landscape (pages would then
+                             # need a landscape layout, which this template does not have)
+
+# One entry per Google Calendar. The secret iCal address goes in a GitHub secret named
+# url_env (Calendar settings > "Integrate calendar" > "Secret address in iCal format").
+# default_person is used when no person's name appears in the event title.
+calendars:
+  - { name: Family,  url_env: ICAL_FAMILY,  default_person: family }
+  - { name: Kids,    url_env: ICAL_KIDS,    default_person: family }
+  - { name: Kids 2,  url_env: ICAL_KIDS2,   default_person: family }
+  - { name: Parent,   url_env: ICAL_PARENT,   default_person: parent_b }
+
+# People, in legend order. A person is detected when their name appears in an event title
+# ("Alex - Swim", "Blake Swim", "Alex's team photo"). Two names -> a two-color split block.
+# color: blue | yellow | green | red | outline | outline_dashed
+people:
+  kid_a:     { label: Alex,      initial: A,  color: blue }
+  kid_b:       { label: Blake,      initial: B,  color: yellow }
+  kid_c:    { label: Casey,    initial: Ca, color: green }
+  parent_a: { label: Dana, short: Dana, initial: D, color: red }
+  parent_b:     { label: Evan,     initial: E, color: outline_dashed }
+  family:    { label: Family,    initial: F,  color: outline, match: [] }   # the default/shared bucket
+
+# Events whose title matches any of these regexes are not shown.
+exclude_titles:
+  - '^School Drop ?Off'
+  - '^School Pick ?Up'
+  - '^Game vs\.'               # duplicate of another calendar entry
+
+# Applied (in order) to the title before the person's name is stripped.
+title_strip:
+  - '\s*\(\+\)'
+  - '\s*\(vs\.[^)]*\)'
+title_rewrite:
+  - ['^Church\s*-\s*', '']
+
+# Colors as the panel really shows them (measured Spectra 6). Tweak after you see photos
+# of your own panel. "device" is what is written into the PNG the firmware downloads.
+palette:
+  ink:    { measured: '#191E21', device: '#000000' }
+  paper:  { measured: '#E8E8E8', device: '#FFFFFF' }
+  yellow: { measured: '#EFDE44', device: '#FFFF00' }
+  red:    { measured: '#B21318', device: '#FF0000' }
+  blue:   { measured: '#2157BA', device: '#0000FF' }
+  green:  { measured: '#125F20', device: '#00FF00' }

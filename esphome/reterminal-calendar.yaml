@@ -1,0 +1,157 @@
+# UNTESTED ON HARDWARE. Start from the Seeed reTerminal E1002 ESPHome example in
+# Seeed's Firmware Hub / wiki and merge anything that differs (esp32 block, psram).
+# Needs ESPHome >= 2025.11.1.
+#
+# Buttons: right white = next page, left white = previous page, green = page 1.
+# A timer wake (5:30 / 12:30 local) always starts at page 1.
+
+esphome:
+  name: calendar-eink
+  friendly_name: Family Calendar
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: America/Los_Angeles
+
+globals:
+  - id: page
+    type: int
+    restore_value: no
+    initial_value: "1"
+  - id: pages_total
+    type: int
+    restore_value: no
+    initial_value: "2"
+  - id: booted
+    type: bool
+    restore_value: no
+    initial_value: "false"
+
+spi:
+  clk_pin: GPIO7
+  mosi_pin: GPIO9
+
+online_image:
+  - id: cal_img
+    url: !lambda 'return std::string("${image_base}") + "page1.png";'
+    format: PNG
+    type: RGB
+    update_interval: never
+    on_download_finished:
+      then:
+        - component.update: eink
+        - script.execute: stay_awake
+    on_error:
+      then:
+        - lambda: 'id(page) = 1;'
+        - script.execute: stay_awake
+
+display:
+  - platform: epaper_spi
+    id: eink
+    model: Seeed-reTerminal-E1002
+    update_interval: never
+    lambda: |-
+      it.image(0, 0, id(cal_img));
+
+substitutions:
+  image_base: !secret image_base
+
+script:
+  - id: show_page
+    then:
+      - lambda: |-
+          if (id(page) < 1) id(page) = id(pages_total);
+          if (id(page) > id(pages_total)) id(page) = 1;
+      - online_image.set_url:
+          id: cal_img
+          url: !lambda 'return std::string("${image_base}") + "page" + std::to_string(id(page)) + ".png";'
+      - component.update: cal_img
+
+  # Stay awake ~45 s after the last interaction so extra button presses are handled.
+  - id: stay_awake
+    mode: restart
+    then:
+      - delay: 45s
+      - script.execute: go_sleep
+
+  - id: go_sleep
+    then:
+      - lambda: |-
+          auto t = id(sntp_time).now();
+          int target_min;  // minutes since midnight of next wake
+          int now_min = t.hour * 60 + t.minute;
+          if (now_min < 5 * 60 + 30) target_min = 5 * 60 + 30;
+          else if (now_min < 12 * 60 + 30) target_min = 12 * 60 + 30;
+          else target_min = 24 * 60 + 5 * 60 + 30;
+          uint32_t secs = (target_min - now_min) * 60 - t.second;
+          if (secs < 60) secs = 60;
+          id(deep_sleep_1).set_sleep_duration(secs * 1000);
+      - deep_sleep.enter: deep_sleep_1
+
+deep_sleep:
+  id: deep_sleep_1
+  run_duration: 10min   # safety net; normal sleep is triggered by go_sleep
+  esp32_ext1_wakeup:
+    pins: [GPIO3, GPIO4, GPIO5]
+    mode: ANY_LOW
+
+binary_sensor:
+  - platform: gpio
+    id: btn_green
+    pin: { number: GPIO3, mode: INPUT_PULLUP, inverted: true }
+    on_press:
+      - lambda: 'id(page) = 1;'
+      - script.execute: show_page
+  - platform: gpio
+    id: btn_next
+    pin: { number: GPIO4, mode: INPUT_PULLUP, inverted: true }
+    on_press:
+      - lambda: 'id(page)++;'
+      - script.execute: show_page
+  - platform: gpio
+    id: btn_prev
+    pin: { number: GPIO5, mode: INPUT_PULLUP, inverted: true }
+    on_press:
+      - lambda: 'id(page)--;'
+      - script.execute: show_page
+
+# On boot / wake: decide page from wake cause, then fetch.
+interval:
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            lambda: 'return id(sntp_time).now().is_valid() && !id(booted);'
+          then:
+            - lambda: |-
+                id(booted) = true;
+                if (esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_EXT1) {
+                  uint64_t m = esp_sleep_get_ext1_wakeup_status();
+                  if (m & (1ULL << 4)) id(page) = 2;       // right white: next
+                  else if (m & (1ULL << 5)) id(page) = id(pages_total);  // left white: previous
+                  else id(page) = 1;                       // green: first
+                } else {
+                  id(page) = 1;
+                }
+            - script.execute: show_page

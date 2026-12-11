@@ -1,0 +1,60 @@
+name: Publish calendar pages
+
+on:
+  schedule:
+    # Fires at :05 past these UTC hours; the gate step only builds when the
+    # Pacific local hour is 5 or 12 (covers both PST and PDT).
+    - cron: "5 12,13,19,20 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Build even if it is not a publish hour"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Gate on local hour
+        id: gate
+        run: python src/build.py --gate ${{ github.event_name == 'workflow_dispatch' && inputs.force && '--force' || '' }}
+      - name: Install browser
+        if: steps.gate.outputs.run == 'true'
+        run: playwright install chromium --with-deps
+      - name: Build pages
+        if: steps.gate.outputs.run == 'true'
+        env:
+          ICAL_FAMILY: ${{ secrets.ICAL_FAMILY }}
+          ICAL_KIDS: ${{ secrets.ICAL_KIDS }}
+          ICAL_KIDS2: ${{ secrets.ICAL_KIDS2 }}
+          ICAL_PARENT: ${{ secrets.ICAL_PARENT }}
+          CALENDAR_CONFIG: ${{ secrets.CALENDAR_CONFIG }}
+          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+        run: |
+          python src/build.py --out out
+          mkdir -p "site/$PUBLISH_TOKEN"
+          cp out/page*.png out/preview*.png out/manifest.json out/index.html "site/$PUBLISH_TOKEN/"
+          echo "<!doctype html><title>.</title>" > site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.gate.outputs.run == 'true'
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        if: steps.gate.outputs.run == 'true'
+        id: deployment

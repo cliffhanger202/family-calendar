@@ -1,0 +1,100 @@
+[
+ {
+  "title": "Alex - Swim",
+  "start": "2026-12-11T16:30:00-08:00",
+  "end": "2026-12-11T17:30:00-08:00",
+  "all_day": false,
+  "calendar": "Kids"
+ },
+ {
+  "title": "Blake - Art class",
+  "start": "2026-12-11T14:00:00-08:00",
+  "end": "2026-12-11T14:45:00-08:00",
+  "all_day": false,
+  "calendar": "Kids"
+ },
+ {
+  "title": "Alex - Soccer practice",
+  "start": "2026-12-12T10:00:00-08:00",
+  "end": "2026-12-12T12:00:00-08:00",
+  "all_day": false,
+  "calendar": "Kids"
+ },
+ {
+  "title": "Movie night",
+  "start": "2026-12-12T19:00:00-08:00",
+  "end": "2026-12-12T20:30:00-08:00",
+  "all_day": false,
+  "calendar": "Family"
+ },
+ {
+  "title": "Church",
+  "start": "2026-12-13T09:30:00-08:00",
+  "end": "2026-12-13T10:30:00-08:00",
+  "all_day": false,
+  "calendar": "Family"
+ },
+ {
+  "title": "Dana Book Club",
+  "start": "2026-12-13T19:30:00-08:00",
+  "end": "2026-12-13T22:30:00-08:00",
+  "all_day": false,
+  "calendar": "Family"
+ },
+ {
+  "title": "Alex - Swim",
+  "start": "2026-12-14T16:30:00-08:00",
+  "end": "2026-12-14T17:30:00-08:00",
+  "all_day": false,
+  "calendar": "Kids"
+ },
+ {
+  "title": "Blake - Swim",
+  "start": "2026-12-14T17:15:00-08:00",
+  "end": "2026-12-14T18:00:00-08:00",
+  "all_day": false,
+  "calendar": "Kids"
+ },
+ {
+  "title": "Casey - Playdate",
+  "start": "2026-12-15T10:00:00-08:00",
+  "end": "2026-12-15T11:30:00-08:00",
+  "all_day": false,
+  "calendar": "Kids"
+ },
+ {
+  "title": "Dinner with friends",
+  "start": "2026-12-15T17:30:00-08:00",
+  "end": "2026-12-15T20:30:00-08:00",
+  "all_day": false,
+  "calendar": "Family"
+ },
+ {
+  "title": "Dana & Alex Date",
+  "start": "2026-12-16T20:00:00-08:00",
+  "end": "2026-12-16T22:00:00-08:00",
+  "all_day": false,
+  "calendar": "Family"
+ },
+ {
+  "title": "School holiday",
+  "start": "2026-12-16T00:00:00-08:00",
+  "end": "2026-12-16T00:00:00-08:00",
+  "all_day": true,
+  "calendar": "Family"
+ },
+ {
+  "title": "Evan Haircut",
+  "start": "2026-12-17T18:00:00-08:00",
+  "end": "2026-12-17T19:00:00-08:00",
+  "all_day": false,
+  "calendar": "Parent"
+ },
+ {
+  "title": "School Drop Off",
+  "start": "2026-12-11T08:15:00-08:00",
+  "end": "2026-12-11T09:00:00-08:00",
+  "all_day": false,
+  "calendar": "Kids"
+ }
+]

@@ -2,9 +2,10 @@ name: Publish calendar pages
 
 on:
   schedule:
-    # Fires at :05 past these UTC hours; the gate step only builds when the
-    # Pacific local hour is 5 or 12 (covers both PST and PDT).
-    - cron: "5 12,13,19,20 * * *"
+    # GitHub sometimes drops or delays scheduled runs, so fire three times in each
+    # window. The gate step only builds when the Pacific local hour is 5 or 12
+    # (covers both PST and PDT); extra builds in the same hour are harmless.
+    - cron: "5,15,25 12,13,19,20 * * *"
   workflow_dispatch:
     inputs:
       force:

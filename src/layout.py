@@ -87,13 +87,22 @@ def build_days(events: list[dict], cfg: dict, now: dt.datetime, tz: ZoneInfo) ->
             continue
         s = dt.datetime.fromisoformat(ev["start"]).astimezone(tz)
         e = dt.datetime.fromisoformat(ev["end"]).astimezone(tz)
-        persons = people_in(title, defaults.get(ev.get("calendar", ""), "family"), rx, words)
+        # A title starting with "**" is a reminder: no time, shown first in the day.
+        is_rem = title.lstrip().startswith("**")
+        body = title.lstrip()[2:].lstrip() if is_rem else title
+        if is_rem:
+            # chips only for people actually named in the title; otherwise family-wide
+            persons = people_in(body, "", rx, words)
+            persons = [p for p in persons if p]
+        else:
+            persons = people_in(body, defaults.get(ev.get("calendar", ""), "family"), rx, words)
         row = {
+            "reminder": is_rem,
             "persons": persons,
-            "title": clean_title(title, cfg, rx),
-            "time": time_label(s, e, ev["all_day"]),
+            "title": clean_title(body, cfg, rx),
+            "time": "" if is_rem else time_label(s, e, ev["all_day"]),
             "all_day": ev["all_day"],
-            "sort": (0 if ev["all_day"] else 1, s.timestamp(), e.timestamp()),
+            "sort": (-1 if is_rem else (0 if ev["all_day"] else 1), s.timestamp(), e.timestamp()),
         }
         for day in days:
             d = day["date"]
@@ -111,7 +120,7 @@ def build_days(events: list[dict], cfg: dict, now: dt.datetime, tz: ZoneInfo) ->
         # exact duplicates (same people, time, title from overlapping calendars)
         seen, uniq = set(), []
         for r in sorted(day["rows"], key=lambda r: r["sort"]):
-            k = (tuple(r["persons"]), r["time"], r["title"].lower())
+            k = (r["reminder"], tuple(r["persons"]), r["time"], r["title"].lower())
             if k not in seen:
                 seen.add(k)
                 uniq.append(r)

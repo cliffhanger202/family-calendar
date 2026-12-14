@@ -55,6 +55,18 @@ def chip_style(person: dict, cfg: dict) -> str:
     return f"background:{c[color]};border-color:{c[color]}"
 
 
+def small_chip_style(person: dict, cfg: dict) -> str:
+    """Inline CSS for the little initial chip inside a reminder row."""
+    c = colors(cfg)
+    color = person["color"]
+    if color == "outline":
+        return f"background:{c['paper']};color:{c['ink']};border:2px solid {c['ink']}"
+    if color == "outline_dashed":
+        return f"background:{c['paper']};color:{c['ink']};border:2px dashed {c['ink']}"
+    fg = c["ink"] if color == "yellow" else c["paper"]
+    return f"background:{c[color]};color:{fg};border:2px solid {c[color]}"
+
+
 def render_html(page_chunks, cfg, meta, page_no, page_total, fonts_dir: Path, out_dir: Path) -> Path:
     env = Environment(loader=FileSystemLoader(str(HERE)), undefined=StrictUndefined, autoescape=True)
     tpl = env.get_template("template.html.j2")
@@ -74,8 +86,13 @@ def render_html(page_chunks, cfg, meta, page_no, page_total, fonts_dir: Path, ou
             for p in r["persons"]:
                 if p not in used:
                     used.append(p)
+            if r.get("reminder"):
+                chips = [{"style": small_chip_style(cfg["people"][p], cfg),
+                          "initial": cfg["people"][p]["initial"]} for p in r["persons"][:2]]
+                rows.append({"reminder": True, "chips": chips, "title": r["title"]})
+                continue
             ini = "+".join(cfg["people"][p]["initial"] for p in r["persons"])
-            rows.append({"style": block_style(r["persons"], cfg), "initial": ini,
+            rows.append({"reminder": False, "style": block_style(r["persons"], cfg), "initial": ini,
                          "time": r["time"], "title": r["title"]})
         chunks.append({"title": title, "today": ch["today"], "rows": rows})
 

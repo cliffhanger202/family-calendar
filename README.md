@@ -12,6 +12,13 @@ Family solid outline. Two names in a title give a split block (e.g. St+C).
 colors, excluded titles, title cleanup) in the `CALENDAR_CONFIG` secret; when set it
 replaces the file, so personal details never appear in the public repo.
 
+## Reminders
+
+Start a calendar event's title with `**` and it becomes a reminder: it shows at the top
+of its day with no time, in a dashed row with a bell. Name a person in the title
+(`**Alex - Take trumpet`) to get their color chip; otherwise it's a family-wide reminder.
+An all-day `**` event repeats on every day it covers.
+
 ## Setup
 
 1. **Secret iCal addresses.** In Google Calendar > Settings > (each calendar) >

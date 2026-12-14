@@ -23,8 +23,8 @@ calendars:
 # color: blue | yellow | green | red | outline | outline_dashed
 people:
   kid_a:     { label: Alex,      initial: A,  color: blue }
-  kid_b:       { label: Blake,      initial: B,  color: yellow }
-  kid_c:    { label: Casey,    initial: Ca, color: green }
+  kid_b:       { label: Blake,      initial: B,  color: green }
+  kid_c:    { label: Casey,    initial: Ca, color: yellow }
   parent_a: { label: Dana, short: Dana, initial: D, color: red }
   parent_b:     { label: Evan,     initial: E, color: outline_dashed }
   family:    { label: Family,    initial: F,  color: outline, match: [] }   # the default/shared bucket

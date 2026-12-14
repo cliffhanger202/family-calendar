@@ -91,9 +91,19 @@ def render_html(page_chunks, cfg, meta, page_no, page_total, fonts_dir: Path, ou
                           "initial": cfg["people"][p]["initial"]} for p in r["persons"][:2]]
                 rows.append({"reminder": True, "chips": chips, "title": r["title"]})
                 continue
+            if len(r["persons"]) > 1:
+                # Two people: plain outlined block with one colored chip each, so the
+                # time is always on a plain background (a split fill is hard to read).
+                c = colors(cfg)
+                chips = [{"style": small_chip_style(cfg["people"][p], cfg),
+                          "initial": cfg["people"][p]["initial"]} for p in r["persons"][:2]]
+                rows.append({"reminder": False, "multi": True, "chips": chips,
+                             "style": f"background:{c['paper']};color:{c['ink']};border-color:{c['ink']}",
+                             "initial": "", "time": r["time"], "title": r["title"]})
+                continue
             ini = "+".join(cfg["people"][p]["initial"] for p in r["persons"])
-            rows.append({"reminder": False, "style": block_style(r["persons"], cfg), "initial": ini,
-                         "time": r["time"], "title": r["title"]})
+            rows.append({"reminder": False, "multi": False, "style": block_style(r["persons"], cfg),
+                         "initial": ini, "time": r["time"], "title": r["title"]})
         chunks.append({"title": title, "today": ch["today"], "rows": rows})
 
     order = [k for k in cfg["people"] if k in used or k == "family" and not used]

@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------------
 timezone: America/Los_Angeles
 days: 7                      # today + the next 6 days
-publish_hours: [5, 12]       # local hours at which the scheduled job really builds
+publish_hours: [5, 12, 22]       # local hours at which the scheduled job really builds
 hide_past_today: true        # at the noon run, drop today's events that already ended
 rotate: 90                   # degrees clockwise applied to the finished image. 90 = device
                              # mounted portrait; 0 = keep it landscape (pages would then

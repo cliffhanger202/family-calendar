@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import events as ev          # noqa: E402
 import layout                # noqa: E402
 import render                # noqa: E402
+import filler                # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -75,7 +76,9 @@ def main() -> int:
 
     htmls, shots = [], []
     for n, chunks in enumerate(pages, 1):
-        htmls.append(render.render_html(chunks, cfg, meta, n, len(pages), work / "fonts", work))
+        free = layout.BODY_H - layout.page_used(chunks) - layout.GAP   # one flex gap before the filler
+        tag = filler.make(cfg, free, work / f"filler{n}.png")
+        htmls.append(render.render_html(chunks, cfg, meta, n, len(pages), work / "fonts", work, filler=tag))
         shots.append(work / f"shot{n}.png")
     warnings = render.screenshot(htmls, shots)
 

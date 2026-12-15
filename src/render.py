@@ -67,7 +67,7 @@ def small_chip_style(person: dict, cfg: dict) -> str:
     return f"background:{c[color]};color:{fg};border:2px solid {c[color]}"
 
 
-def render_html(page_chunks, cfg, meta, page_no, page_total, fonts_dir: Path, out_dir: Path) -> Path:
+def render_html(page_chunks, cfg, meta, page_no, page_total, fonts_dir: Path, out_dir: Path, filler: str = "") -> Path:
     env = Environment(loader=FileSystemLoader(str(HERE)), undefined=StrictUndefined, autoescape=True)
     tpl = env.get_template("template.html.j2")
 
@@ -111,7 +111,8 @@ def render_html(page_chunks, cfg, meta, page_no, page_total, fonts_dir: Path, ou
                "style": chip_style(cfg["people"][k], cfg)} for k in order]
 
     html = tpl.render(c=colors(cfg), chunks=chunks, legend=legend,
-                      range=meta["range"], stamp=f"{meta['stamp']} · {page_no}/{page_total}")
+                      range=meta["range"], stamp=f"{meta['stamp']} · {page_no}/{page_total}",
+                      filler=filler)
     path = out_dir / f"page{page_no}.html"
     path.write_text(html, encoding="utf-8")
     return path
@@ -178,3 +179,18 @@ def copy_fonts(dest: Path) -> None:
     dest.mkdir(parents=True, exist_ok=True)
     for f in (ROOT / "fonts").glob("*.woff2"):
         shutil.copy(f, dest / f.name)
+
+
+def snap_to_palette(img: Image.Image, cfg: dict) -> Image.Image:
+    """Snap every pixel of a PIL image to the nearest measured panel color (gray stays ink/paper)."""
+    names = list(cfg["palette"])
+    measured = np.array([hex_rgb(cfg["palette"][n]["measured"]) for n in names], dtype=np.int32)
+    arr = np.asarray(img.convert("RGB"), dtype=np.int32)
+    flat = arr.reshape(-1, 3)
+    dist = ((flat[:, None, :] - measured[None, :, :]) ** 2).sum(axis=2)
+    gray = (flat.max(axis=1) - flat.min(axis=1)) < 45
+    mask = np.full(len(names), 1e12)
+    mask[[i for i, n in enumerate(names) if n in ("ink", "paper")]] = 0
+    dist = np.where(gray[:, None], dist + mask[None, :], dist)
+    idx = dist.argmin(axis=1).reshape(arr.shape[:2])
+    return Image.fromarray(measured[idx].astype(np.uint8), "RGB")

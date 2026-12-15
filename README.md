@@ -19,6 +19,13 @@ of its day with no time, in a dashed row with a bell. Name a person in the title
 (`**Alex - Take trumpet`) to get their color chip; otherwise it's a family-wide reminder.
 An all-day `**` event repeats on every day it covers.
 
+## Filler picture
+
+When a page has a big empty gap at the bottom (at least ~110 px tall), `assets/filler.png`
+is drawn there, resized to fit and snapped to the panel's six colors at build time.
+Replace that file to change the picture (about 452 x 260 px works best, 1.7:1).
+Turn it off with `filler: {enabled: false}` in the config; `min_height` / `max_height` (px) tune it.
+
 ## Setup
 
 1. **Secret iCal addresses.** In Google Calendar > Settings > (each calendar) >

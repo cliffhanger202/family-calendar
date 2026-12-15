@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import events as ev          # noqa: E402
 import layout                # noqa: E402
 import render                # noqa: E402
+import filler                # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -27,6 +28,19 @@ ROOT = Path(__file__).resolve().parent.parent
 def short_time(now: dt.datetime) -> str:
     h12 = now.hour % 12 or 12
     return f"{h12}:{now.minute:02d}{'a' if now.hour < 12 else 'p'}"
+
+
+def filler_for(chunks, cfg) -> str:
+    """The family illustration, sized to the free space under a page's days (or "" if too little)."""
+    opts = cfg.get("filler", {}) or {}
+    if not opts.get("enabled", True):
+        return ""
+    free = layout.BODY_H - layout.page_used(chunks) - layout.GAP     # one flex gap before the filler
+    height = min(free - 16, opts.get("max_height", 260))
+    if height < opts.get("min_height", 100):
+        return ""
+    svg, _ = filler.family_svg(render.colors(cfg), height)
+    return svg
 
 
 def main() -> int:
@@ -75,7 +89,8 @@ def main() -> int:
 
     htmls, shots = [], []
     for n, chunks in enumerate(pages, 1):
-        htmls.append(render.render_html(chunks, cfg, meta, n, len(pages), work / "fonts", work))
+        htmls.append(render.render_html(chunks, cfg, meta, n, len(pages), work / "fonts", work,
+                                        filler=filler_for(chunks, cfg)))
         shots.append(work / f"shot{n}.png")
     warnings = render.screenshot(htmls, shots)
 

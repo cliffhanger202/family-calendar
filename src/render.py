@@ -67,7 +67,7 @@ def small_chip_style(person: dict, cfg: dict) -> str:
     return f"background:{c[color]};color:{fg};border:2px solid {c[color]}"
 
 
-def render_html(page_chunks, cfg, meta, page_no, page_total, fonts_dir: Path, out_dir: Path, filler: str = "") -> Path:
+def render_html(page_chunks, cfg, meta, page_no, page_total, fonts_dir: Path, out_dir: Path) -> Path:
     env = Environment(loader=FileSystemLoader(str(HERE)), undefined=StrictUndefined, autoescape=True)
     tpl = env.get_template("template.html.j2")
 
@@ -111,8 +111,7 @@ def render_html(page_chunks, cfg, meta, page_no, page_total, fonts_dir: Path, ou
                "style": chip_style(cfg["people"][k], cfg)} for k in order]
 
     html = tpl.render(c=colors(cfg), chunks=chunks, legend=legend,
-                      range=meta["range"], stamp=f"{meta['stamp']} · {page_no}/{page_total}",
-                      filler=filler)
+                      range=meta["range"], stamp=f"{meta['stamp']} · {page_no}/{page_total}")
     path = out_dir / f"page{page_no}.html"
     path.write_text(html, encoding="utf-8")
     return path

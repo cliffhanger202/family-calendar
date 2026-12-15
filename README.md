@@ -19,12 +19,6 @@ of its day with no time, in a dashed row with a bell. Name a person in the title
 (`**Alex - Take trumpet`) to get their color chip; otherwise it's a family-wide reminder.
 An all-day `**` event repeats on every day it covers.
 
-## Family illustration
-
-When a page has a big empty gap at the bottom (at least ~100 px), a small flat illustration
-of five figures holding hands is drawn there, in the panel's six colors. Turn it off with
-`filler: {enabled: false}` in the config; `min_height` and `max_height` (px) tune it.
-
 ## Setup
 
 1. **Secret iCal addresses.** In Google Calendar > Settings > (each calendar) >

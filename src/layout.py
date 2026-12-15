@@ -150,9 +150,3 @@ def paginate(days: list[dict]) -> list[list[dict]]:
             pages[-1].append(ch)
             used += need
     return pages
-
-
-def page_used(chunks: list[dict]) -> int:
-    """Pixels used by the day blocks of one page (headers, rows and the gaps between days)."""
-    h = sum(HEAD_H + ROW_H * len(ch["rows"]) for ch in chunks)
-    return h + GAP * max(0, len(chunks) - 1)
